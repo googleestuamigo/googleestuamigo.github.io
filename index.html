@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mientras tanto, Google le pagó a Apple</title>
+<link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
+<link rel="icon" type="image/png" sizes="180x180" href="favicon.png">
+<link rel="apple-touch-icon" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,400;6..144,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0..1,0&display=block" rel="stylesheet">
+<style>
+/* VOICE: un producto de Google, sobrio y prolijo, con el chiste en el contenido.
+   IDEA: una app de Google (Material 3) que hace cuentas incómodas sobre sí misma.
+   PICTURE: el número en vivo, estilo Google Finance, con su chip verde de suba.
+   COLOUR and TYPE: superficies GM3, azul primario #0b57d0, los 4 colores como contenedores tonales; Google Sans + Roboto, display en 400.
+   LAYOUT: barra superior, progreso lineal, una columna de 640px, footer gris y aviso de consentimiento abajo. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#131314);--s1:light-dark(#f0f4f9,#1e1f20);--s2:light-dark(#e9eef6,#282a2c);
+  --ink:light-dark(#1f1f1f,#e3e3e3);--ink2:light-dark(#444746,#c4c7c5);
+  --outline:light-dark(#747775,#8e918f);--ov:light-dark(#c4c7c5,#444746);
+  --pri:light-dark(#0b57d0,#a8c7fa);--onpri:light-dark(#ffffff,#062e6f);--pric:light-dark(#d3e3fd,#0842a0);--onpric:light-dark(#041e49,#d3e3fd);
+  --err:light-dark(#b3261e,#f2b8b5);
+  --bC:light-dark(#d3e3fd,#0842a0);--bI:light-dark(#0b57d0,#d3e3fd);
+  --rC:light-dark(#fce8e6,#5c1a16);--rI:light-dark(#c5221f,#f6aea9);
+  --yC:light-dark(#fef7e0,#4d3a00);--yI:light-dark(#b06000,#fdd663);
+  --gC:light-dark(#e6f4ea,#0d3d1e);--gI:light-dark(#137333,#81c995);
+  --inv:light-dark(#303030,#e3e3e3);--oninv:light-dark(#f2f2f2,#303030);
+  --sh1:0 1px 2px rgba(0,0,0,.3),0 1px 3px 1px rgba(0,0,0,.15);
+  --sh3:0 1px 3px rgba(0,0,0,.3),0 4px 8px 3px rgba(0,0,0,.15);
+  --disp:"Google Sans Flex","Google Sans","Product Sans",Roboto,Arial,sans-serif;
+  --text:"Google Sans Text","Google Sans Flex","Google Sans",Roboto,Arial,sans-serif;}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--text);overflow-x:clip;-webkit-font-smoothing:antialiased}
+.ms{font-family:"Material Symbols Outlined";font-weight:400;font-style:normal;font-size:24px;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;direction:ltr;font-feature-settings:"liga";-webkit-font-smoothing:antialiased;user-select:none}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);height:64px;display:flex;align-items:center;gap:12px;padding:0 16px}
+.bar .t{font:400 22px/28px var(--disp);color:var(--ink2)}
+.chip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid var(--ov);border-radius:8px;font:500 14px/20px var(--text);color:var(--ink2)}
+.chip .ms{font-size:18px}
+.live{margin-left:auto;transition:opacity .3s}
+.live .dot{width:8px;height:8px;border-radius:50%;background:var(--gI)}
+.prog{height:4px;background:var(--pric)}
+.prog i{display:block;height:100%;width:0;background:var(--pri);border-radius:0 2px 2px 0;transition:width .45s cubic-bezier(.2,0,0,1)}
+@media(max-width:600px){.live .lbl{display:none}}
+</style>
+<header class="bar">
+  <span class="t">Defaults</span>
+  <span class="chip par">Parodia</span>
+  <span class="chip live" id="live"><span class="dot"></span><span class="lbl">Desde que llegaste:</span><span class="num" id="tickVal">US$ 0</span></span>
+</header>
+<div class="prog"><i id="prog"></i></div>
+
+<style>
+main{max-width:640px;margin:0 auto;padding:clamp(32px,7vw,72px) 24px 48px;min-height:calc(100vh - 68px - 120px)}
+.screen{display:none}
+.screen.active{display:block;animation:fade .35s cubic-bezier(.2,0,0,1)}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.dots{display:flex;gap:10px;margin-bottom:32px}
+.dots i{width:14px;height:14px;border-radius:50%;animation:hop 1.4s infinite ease-in-out}
+.dots i:nth-child(1){background:#4285f4}.dots i:nth-child(2){background:#ea4335;animation-delay:.12s}
+.dots i:nth-child(3){background:#fbbc04;animation-delay:.24s}.dots i:nth-child(4){background:#34a853;animation-delay:.36s}
+@keyframes hop{0%,60%,100%{transform:none}30%{transform:translateY(-10px)}}
+h1{font:400 clamp(32px,6vw,45px)/1.15 var(--disp);letter-spacing:0;text-wrap:balance}
+h2{font:400 clamp(24px,4.6vw,32px)/1.25 var(--disp);text-wrap:balance}
+.body{color:var(--ink2);font-size:16px;line-height:24px;margin-top:16px;max-width:520px}
+.over{font:500 14px/20px var(--text);color:var(--pri);margin-bottom:8px;letter-spacing:.1px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 24px;border:none;border-radius:20px;font:500 14px/20px var(--text);letter-spacing:.1px;cursor:pointer;background:none;color:var(--pri);transition:box-shadow .2s,background-color .2s,font-size .3s,padding .3s,opacity .3s,transform .3s;white-space:nowrap}
+.btn .ms{font-size:18px}
+.btn:hover{background-image:linear-gradient(color-mix(in srgb,currentColor 8%,transparent),color-mix(in srgb,currentColor 8%,transparent))}
+.btn:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+.btn.f{background-color:var(--pri);color:var(--onpri)}.btn.f:hover{box-shadow:var(--sh1)}
+.btn.tn{background-color:var(--pric);color:var(--onpric)}
+.btn.tx{padding:0 12px}
+.actions{display:flex;align-items:center;gap:8px;margin-top:40px}
+.actions .sp{flex:1}
+.ic{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;margin-bottom:24px}
+.ic.b{background:var(--bC);color:var(--bI)}.ic.r{background:var(--rC);color:var(--rI)}.ic.y{background:var(--yC);color:var(--yI)}.ic.g{background:var(--gC);color:var(--gI)}
+.tf{position:relative;width:min(320px,100%);margin-top:32px}
+.tf input{width:100%;height:56px;padding:0 72px 0 16px;border:1px solid var(--outline);border-radius:4px;background:transparent;color:var(--ink);font:400 16px var(--text);outline:none;-moz-appearance:textfield}
+.tf input::-webkit-outer-spin-button,.tf input::-webkit-inner-spin-button{-webkit-appearance:none}
+.tf input:hover{border-color:var(--ink)}
+.tf input:focus{border:2px solid var(--pri);padding-left:15px}
+.tf label{position:absolute;left:12px;top:28px;transform:translateY(-50%);padding:0 4px;background:var(--bg);color:var(--ink2);font-size:16px;pointer-events:none;transition:all .15s cubic-bezier(.2,0,0,1)}
+.tf input:focus+label,.tf input:not(:placeholder-shown)+label{top:0;font-size:12px}
+.tf input:focus+label{color:var(--pri)}
+.tf .suf{position:absolute;right:16px;top:28px;transform:translateY(-50%);color:var(--ink2)}
+.tf .sup{font-size:12px;line-height:16px;color:var(--ink2);padding:4px 16px 0}
+.tf.err input{border-color:var(--err)}.tf.err label,.tf.err .sup{color:var(--err)}
+</style>
+<main>
+  <section class="screen active" id="s-intro">
+    <div class="dots"><i></i><i></i><i></i><i></i></div>
+    <div class="over">Estados Unidos c. Google</div>
+    <h1>Tres preguntas sobre tu vida. Una cuenta sobre la de Google.</h1>
+    <p class="body">Google le paga a Apple para ser el buscador predeterminado del iPhone. Te mostramos cuánto le paga mientras vos hacés tus cosas.</p>
+    <div class="actions"><button class="btn f" data-go="s-q1">Empezar</button></div>
+  </section>
+
+  <section class="screen" id="s-q1">
+    <div class="ic b"><span class="ms">directions_bus</span></div>
+    <div class="over">Pregunta 1 de 3</div>
+    <h2>¿Cuánto tardás en llegar a la facultad?</h2>
+    <div class="tf" id="tf-q1"><input id="q1" type="number" min="0" step="any" inputmode="decimal" placeholder=" "><label for="q1">Tiempo de viaje</label><span class="suf">minutos</span><div class="sup" data-def="Solo ida.">Solo ida.</div></div>
+    <div class="actions"><button class="btn tx" data-go="s-intro">Atrás</button><span class="sp"></span><button class="btn f" data-next="q1" data-go="s-q2">Siguiente</button></div>
+  </section>
+
+  <section class="screen" id="s-q2">
+    <div class="ic r"><span class="ms">menu_book</span></div>
+    <div class="over">Pregunta 2 de 3</div>
+    <h2>¿Con cuántos días de anticipación empezás a preparar el final de Micro Avanzada?</h2>
+    <div class="tf" id="tf-q2"><input id="q2" type="number" min="0" step="any" inputmode="decimal" placeholder=" "><label for="q2">Anticipación</label><span class="suf">días</span><div class="sup" data-def="Sé honesto.">Sé honesto.</div></div>
+    <div class="actions"><button class="btn tx" data-go="s-q1">Atrás</button><span class="sp"></span><button class="btn f" data-next="q2" data-go="s-q3">Siguiente</button></div>
+  </section>
+
+  <section class="screen" id="s-q3">
+    <div class="ic g"><span class="ms">school</span></div>
+    <div class="over">Pregunta 3 de 3</div>
+    <h2>¿Hace cuántos años empezaste la carrera?</h2>
+    <div class="tf" id="tf-q3"><input id="q3" type="number" min="0" step="any" inputmode="decimal" placeholder=" "><label for="q3">Antigüedad</label><span class="suf">años</span><div class="sup" data-def="Contando desde el CBC.">Contando desde el CBC.</div></div>
+    <div class="actions"><button class="btn tx" data-go="s-q2">Atrás</button><span class="sp"></span><button class="btn f" data-next="q3" data-go="s-res">Ver resultados</button></div>
+  </section>
+
+<style>
+.rows{display:flex;flex-direction:column;gap:12px;margin-top:32px}
+.card{display:grid;grid-template-columns:40px minmax(0,1fr);gap:16px;padding:16px;border:1px solid var(--ov);border-radius:12px;opacity:0;animation:fade .4s cubic-bezier(.2,0,0,1) forwards}
+.card .ic{width:40px;height:40px;border-radius:50%;margin:0}
+.card .ic .ms{font-size:20px}
+.card .l{font-size:14px;line-height:20px;color:var(--ink2)}
+.card .n{font:400 clamp(24px,5.4vw,32px)/1.3 var(--disp);margin-top:4px}
+.card .j{font-size:14px;line-height:20px;color:var(--ink2);margin-top:4px}
+.hero{background:var(--s1);border:none;border-radius:16px;padding:24px;grid-template-columns:minmax(0,1fr)}
+.hero .n{font-size:clamp(34px,8vw,57px);line-height:1.12}
+.lv{display:inline-flex;align-items:center;gap:6px;font:500 12px/16px var(--text);color:var(--rI);letter-spacing:.5px;text-transform:uppercase}
+.lv::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--rI);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.3}}
+.delta{display:inline-flex;align-items:center;gap:2px;margin-top:12px;padding:2px 8px 2px 4px;border-radius:8px;background:var(--gC);color:var(--gI);font:500 14px/20px var(--text)}
+.delta .ms{font-size:18px}
+.fine{font-size:12px;line-height:16px;color:var(--ink2);margin-top:24px}
+</style>
+  <section class="screen" id="s-res">
+    <div class="over">Resultados</div>
+    <h2>Mientras tanto, Google le pagó a Apple</h2>
+    <div class="rows">
+      <div class="card" style="animation-delay:.05s"><div class="ic b"><span class="ms">directions_bus</span></div>
+        <div><div class="l" id="l1"></div><div class="n num" id="v1"></div><div class="j">Ida y vuelta, el doble. Si se corta el subte, ni te cuento.</div></div></div>
+      <div class="card" style="animation-delay:.25s"><div class="ic r"><span class="ms">menu_book</span></div>
+        <div><div class="l" id="l2"></div><div class="n num" id="v2"></div><div class="j">Apple no estudió nada y aprobó igual.</div></div></div>
+      <div class="card" style="animation-delay:.45s"><div class="ic g"><span class="ms">school</span></div>
+        <div><div class="l" id="l3"></div><div class="n num" id="v3"></div><div class="j">Sigue sumando mientras leés esto.</div></div></div>
+      <div class="card hero" style="animation-delay:.65s">
+        <div><span class="lv">En vivo</span>
+          <div class="l" style="margin-top:8px">Desde que abriste esta página</div>
+          <div class="n num" id="v4"></div>
+          <span class="delta"><span class="ms">arrow_upward</span><span class="num">US$ 634 por segundo</span></span></div></div>
+    </div>
+    <div class="actions"><button class="btn tn" id="pause"><span class="ms">pause</span>Pausar contador</button><button class="btn tx" data-go="s-intro">Volver a empezar</button></div>
+    <p class="fine">Supone el ritmo de 2022 (unos US$ 20.000 M por año, cifra que surgió en el juicio) para todo el período. Organización Industrial y Política de la Competencia · Grupo [N] · [fecha].</p>
+  </section>
+</main>
+
+<style>
+footer{background:var(--s1);color:var(--ink2);font-size:14px;line-height:20px}
+footer .ct{padding:15px 30px;border-bottom:1px solid var(--ov)}
+footer .ln{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;padding:12px 20px}
+footer .ln div{display:flex;flex-wrap:wrap}
+footer a{color:inherit;text-decoration:none;padding:3px 10px;cursor:pointer}
+footer a:hover{text-decoration:underline}
+</style>
+<footer id="foot">
+  <div class="ct">Argentina</div>
+  <div class="ln">
+    <div><a>Grupo [N]</a><a>OI y Política de la Competencia</a></div>
+    <div><a>Privacidad</a><a>Condiciones</a><a id="footCfg">Configuración</a></div>
+  </div>
+</footer>
+
+<style>
+.consent{position:fixed;left:16px;right:16px;bottom:16px;z-index:6;max-width:600px;margin:0 auto;background:light-dark(#fff,var(--s2));border-radius:16px;box-shadow:var(--sh3);padding:20px 24px 16px;animation:rise .4s .8s both cubic-bezier(.05,.7,.1,1)}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.consent .h{font:500 16px/24px var(--text)}
+.consent .b{font-size:14px;line-height:20px;color:var(--ink2);margin-top:4px}
+.consent .acts{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-top:16px}
+.snack{position:fixed;left:50%;bottom:24px;z-index:40;transform:translate(-50%,16px);opacity:0;pointer-events:none;background:var(--inv);color:var(--oninv);border-radius:4px;box-shadow:var(--sh3);padding:14px 16px;font-size:14px;line-height:20px;width:max-content;max-width:min(560px,calc(100% - 32px));transition:opacity .2s,transform .25s cubic-bezier(.2,0,0,1)}
+.snack.show{opacity:1;transform:translate(-50%,0)}
+</style>
+<div class="consent" id="consent">
+  <div class="h" id="cH">Respetamos tu derecho a elegir buscador</div>
+  <div class="b" id="cB">Usamos defaults para mejorar tu experiencia y la de nuestros accionistas. Podés cambiarlos cuando quieras.</div>
+  <div class="acts"><button class="btn tx" id="acceptAll">Aceptar todo</button><button class="btn f" id="openPick">Hacé click acá</button></div>
+</div>
+<div class="snack" id="snack"></div>
+
+<style>
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.32);display:none;align-items:center;justify-content:center;padding:24px;z-index:20}
+.scrim.show{display:flex}
+.scrim.top{z-index:30}
+.dlg{background:var(--s2);color:var(--ink);border-radius:28px;width:min(400px,100%);padding:24px;box-shadow:var(--sh3);animation:dlg .3s cubic-bezier(.05,.7,.1,1)}
+@keyframes dlg{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+.dlg.shake{animation:shake .4s}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.dlg .hd{font:400 24px/32px var(--disp)}
+.dlg .tx2{font-size:14px;line-height:20px;color:var(--ink2);margin-top:16px}
+.dlg .acts{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px;margin-top:24px}
+.dlg.c{text-align:center}.dlg.c>.ms{color:var(--ink2);margin-bottom:16px}
+.opts{margin:16px -24px 0;border-top:1px solid var(--ov);border-bottom:1px solid var(--ov)}
+.opt{display:flex;align-items:center;gap:16px;min-height:56px;padding:8px 24px;cursor:pointer}
+.opt:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--s1);color:var(--ink2);font:500 16px var(--text)}
+.opt .nm{flex:1;font-size:16px}
+.rd{width:20px;height:20px;border-radius:50%;border:2px solid var(--ink2);display:grid;place-items:center}
+.opt.sel .rd{border-color:var(--pri)}
+.opt.sel .rd::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--pri)}
+.done{display:none;text-align:center}
+.done>.ms{font-size:48px;color:var(--gI);font-variation-settings:"FILL" 1}
+.done .hd{margin-top:12px}
+</style>
+<div class="scrim" id="pickScrim">
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="pickH">
+    <div id="picker">
+      <div class="hd" id="pickH">Elegí tu buscador</div>
+      <div class="tx2">Se usará en la barra de direcciones. Elegí el que quieras. En serio, el que quieras.</div>
+      <div class="opts" id="opts"></div>
+      <div class="acts"><button class="btn tx" id="closePick">Cerrar</button></div>
+    </div>
+    <div class="done" id="done">
+      <span class="ms">check_circle</span>
+      <div class="hd">Listo. Tu buscador es Google.</div>
+      <div class="tx2">Así se siente un default. En 2021 Google pagó unos US$ 26.300 M para estar justo ahí, preseleccionado.</div>
+      <div class="acts"><button class="btn tx" id="closeDone">Cerrar</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="scrim top" id="cfScrim">
+  <div class="dlg c" id="cf" role="alertdialog" aria-modal="true" aria-labelledby="cfH">
+    <span class="ms" id="cfI">help</span>
+    <div class="hd" id="cfH"></div>
+    <div class="tx2" id="cfP"></div>
+    <div class="acts"><button class="btn tx" id="go">Sí, cambiar</button><button class="btn f" id="keep">Quedarme con Google</button></div>
+  </div>
+</div>
+
+<script>
+{
+  const PER_SEC = 20e9 / (365 * 24 * 3600);   // ≈ US$ 634 por segundo
+  const t0 = Date.now();
+  const nf = new Intl.NumberFormat('es-AR', { maximumFractionDigits: 0 });
+  const nd = new Intl.NumberFormat('es-AR', { maximumFractionDigits: 1 });
+  const usd = x => 'US$ ' + nf.format(x);
+  const pl = (n, s, p) => nd.format(n) + ' ' + (n === 1 ? s : p);
+  const $ = id => document.getElementById(id);
+  const answers = {};
+  let careerStart = null;
+
+  // ----- contador -----
+  const tick = () => {
+    const open = (Date.now() - t0) / 1000 * PER_SEC;
+    $('tickVal').textContent = usd(open);
+    if (careerStart) {
+      $('v3').textContent = usd((Date.now() - careerStart) / 1000 * PER_SEC);
+      $('v4').textContent = usd(open);
+    }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+
+  // ----- navegación -----
+  const progress = { 's-intro': 0, 's-q1': 25, 's-q2': 50, 's-q3': 75, 's-res': 100 };
+  const show = id => {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    $(id).classList.add('active');
+    $('prog').style.width = progress[id] + '%';
+    $('live').style.opacity = id === 's-res' ? 0 : 1;
+    if (id === 's-res') buildResults();
+    const inp = $(id).querySelector('input');
+    if (inp) setTimeout(() => inp.focus(), 250);
+    window.scrollTo({ top: 0 });
+  };
+
+  const setErr = (key, on) => {
+    const tf = $('tf-' + key), sup = tf.querySelector('.sup');
+    tf.classList.toggle('err', on);
+    sup.textContent = on ? 'Ingresá un número mayor que 0.' : sup.dataset.def;
+  };
+
+  document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => {
+    const key = b.dataset.next;
+    if (key) {
+      const v = parseFloat($(key).value);
+      if (!(v > 0)) { setErr(key, true); $(key).focus(); return; }
+      setErr(key, false);
+      answers[key] = v;
+    }
+    show(b.dataset.go);
+  }));
+
+  document.querySelectorAll('.tf input').forEach(inp => {
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') inp.closest('.screen').querySelector('.btn.f').click(); });
+    inp.addEventListener('input', () => setErr(inp.id, false));
+  });
+
+  const buildResults = () => {
+    const m = answers.q1, d = answers.q2, y = answers.q3;
+    $('l1').textContent = 'Lo que tardás en llegar a la facu (' + pl(m, 'minuto', 'minutos') + ')';
+    $('v1').textContent = usd(m * 60 * PER_SEC);
+    $('l2').textContent = 'Lo que estudiás para el final de Micro Avanzada (' + pl(d, 'día', 'días') + ')';
+    $('v2').textContent = usd(d * 86400 * PER_SEC);
+    $('l3').textContent = 'Desde que empezaste la carrera (hace ' + pl(y, 'año', 'años') + ')';
+    careerStart = Date.now() - y * 365.25 * 86400 * 1000;
+  };
+
+  // ----- snackbar -----
+  const snack = msg => {
+    const s = $('snack'), c = $('consent');
+    s.style.bottom = (c.offsetHeight + 32) + 'px';
+    s.textContent = msg;
+    s.classList.add('show');
+    clearTimeout(s._h);
+    s._h = setTimeout(() => s.classList.remove('show'), 3000);
+  };
+  const pauseMsgs = [
+    'El contrato no tiene cláusula de pausa.',
+    'Seguimos pagando. Es revenue share.',
+    'Pausar no está disponible en tu región.',
+    'Probá cerrando la pestaña. Tampoco funciona.'
+  ];
+  let pi = 0;
+  $('pause').addEventListener('click', () => snack(pauseMsgs[pi++ % pauseMsgs.length]));
+  $('acceptAll').addEventListener('click', () => snack('Aceptaste todo. Excelente elección: Google.'));
+
+  // espacio para que el aviso no tape el footer
+  const pad = () => { document.body.style.paddingBottom = ($('consent').offsetHeight + 32) + 'px'; };
+  window.addEventListener('resize', pad);
+  setTimeout(pad, 50);
+
+  // ----- elegí tu buscador -----
+  const engines = ['Google', 'Bing', 'DuckDuckGo', 'Ecosia', 'Yahoo'];
+  const steps = [
+    { i: 'help', t: '¿Seguro?', p: 'Google es el buscador que ya estás usando. Y que vas a seguir usando.' },
+    { i: 'warning', t: '¿Seguro seguro?', p: 'Cambiar tu buscador puede afectar tu experiencia. No especificamos cómo.' },
+    { i: 'sentiment_dissatisfied', t: 'Tim Cook recibió una notificación', p: 'Y se puso un poquito triste. Son unos cuantos miles de millones por año.' },
+    { i: 'verified_user', t: 'Verificá que sos humano', p: 'Ningún humano real cambia el default. Lo dice la evidencia del juicio.' },
+    { i: 'settings', t: 'Último paso', p: 'Andá a Configuración › General › Avanzado › Más › Otros › Sí, de verdad › Confirmar.' }
+  ];
+  let step = 0;
+
+  const renderOpts = () => {
+    $('opts').innerHTML = engines.map(e =>
+      '<div class="opt' + (e === 'Google' ? ' sel' : '') + '" data-e="' + e + '" role="radio" aria-checked="' + (e === 'Google') + '" tabindex="0">' +
+      '<span class="av">' + e[0] + '</span><span class="nm">' + e + '</span><span class="rd"></span></div>').join('');
+    $('opts').querySelectorAll('.opt').forEach(o => {
+      const pick = () => { if (o.dataset.e !== 'Google') { step = 0; showConfirm(); } };
+      o.addEventListener('click', pick);
+      o.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
+    });
+  };
+
+  const showConfirm = () => {
+    const s = steps[step], keep = $('keep'), go = $('go'), cf = $('cf');
+    $('cfI').textContent = s.i; $('cfH').textContent = s.t; $('cfP').textContent = s.p;
+    keep.style.fontSize = (14 + step * 3) + 'px';
+    keep.style.height = (40 + step * 8) + 'px';
+    keep.style.padding = '0 ' + (24 + step * 6) + 'px';
+    keep.style.borderRadius = (20 + step * 4) + 'px';
+    go.style.fontSize = Math.max(9, 14 - step * 1.3) + 'px';
+    go.style.opacity = Math.max(.4, 1 - step * .15);
+    go.style.transform = 'none';
+    $('cfScrim').classList.add('show');
+    cf.classList.remove('shake'); void cf.offsetWidth;
+    if (step > 0) cf.classList.add('shake');
+  };
+
+  $('go').addEventListener('mouseenter', () => {
+    if (step === 3) $('go').style.transform = 'translate(' + ((Math.random() - .5) * 140) + 'px,' + ((Math.random() - .5) * 50) + 'px)';
+  });
+
+  $('go').addEventListener('click', () => {
+    step++;
+    if (step < steps.length) { showConfirm(); return; }
+    $('cfScrim').classList.remove('show');
+    $('picker').style.display = 'none';
+    $('done').style.display = 'block';
+    $('cH').textContent = 'Ya ejerciste tu derecho a elegir';
+    $('cB').textContent = 'Elegiste Google. Gracias por confiar en nosotros, otra vez.';
+    $('openPick').textContent = 'Elegir de nuevo';
+    pad();
+  });
+
+  $('keep').addEventListener('click', () => { $('cfScrim').classList.remove('show'); step = 0; });
+
+  const openPick = () => {
+    $('picker').style.display = 'block';
+    $('done').style.display = 'none';
+    renderOpts();
+    $('pickScrim').classList.add('show');
+  };
+  const closePick = () => $('pickScrim').classList.remove('show');
+  $('openPick').addEventListener('click', openPick);
+  $('footCfg').addEventListener('click', openPick);
+  $('closePick').addEventListener('click', closePick);
+  $('closeDone').addEventListener('click', closePick);
+  $('pickScrim').addEventListener('click', e => { if (e.target.id === 'pickScrim') closePick(); });
+}
+</script>
+</body>
+</html>
